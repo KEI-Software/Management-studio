@@ -62,6 +62,11 @@ scripts/                setup de .env.local y seed de usuarios
 
 ## Producción
 
-Para desplegar (por ejemplo en Vercel) hace falta una base libSQL remota (Turso):
-configurar `DATABASE_URL` (`libsql://...`), `DATABASE_AUTH_TOKEN`, `AUTH_SECRET` y `KEI_USERS`,
-y correr `npm run db:push` y `npm run db:seed` apuntando a esa base.
+Desplegado en Vercel (proyecto `gestion-kei`) con una base Turso creada desde el Vercel Marketplace.
+La integración define `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` (el código también acepta
+`DATABASE_URL` / `DATABASE_AUTH_TOKEN`). Además hay que tener `AUTH_SECRET` y `KEI_USERS` en Vercel.
+
+Para cambiar el esquema en producción: bajar las variables con
+`vercel env pull .vercel/.env.production.local --environment production` y correr
+`npx tsx --env-file=.vercel/.env.production.local node_modules/drizzle-kit/bin.cjs push`.
+Borrar ese archivo después.
