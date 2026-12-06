@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
+import { createHash, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import {
@@ -20,6 +21,7 @@ import { createSession, destroySession, requireUser } from "./auth";
 import { parseMoneyToCents } from "./format";
 
 export type FormState = { error?: string; ok?: string } | undefined;
+export type RegisterState = { error?: string; values?: { name: string; username: string } } | undefined;
 
 const optional = z
   .string()
@@ -61,6 +63,49 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   const ok = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
   if (!user || !ok) return { error: "Usuario o contraseña incorrectos" };
   await createSession(user.id);
+  redirect("/");
+}
+
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Ingresá tu nombre").max(60, "El nombre es muy largo"),
+    username: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-z0-9._-]{3,30}$/, "El usuario debe tener entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo"),
+    password: z.string().min(10, "La contraseña debe tener al menos 10 caracteres").max(200, "La contraseña es muy larga"),
+    confirm: z.string(),
+    code: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, { message: "Las contraseñas no coinciden" });
+
+function sameSecret(a: string, b: string) {
+  // Comparación en tiempo constante (hasheamos para igualar longitudes).
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+export async function register(_: RegisterState, formData: FormData): Promise<RegisterState> {
+  const values = { name: String(formData.get("name") ?? ""), username: String(formData.get("username") ?? "") };
+  const expected = process.env.REGISTRATION_CODE;
+  if (!expected) return { error: "La creación de cuentas está deshabilitada.", values };
+
+  const parsed = registerSchema.safeParse(fields(formData));
+  if (!parsed.success) return { error: firstError(parsed.error), values };
+  const { name, username, password, code } = parsed.data;
+
+  if (!sameSecret(code.trim(), expected)) return { error: "El código de acceso no es correcto", values };
+
+  const existing = await db.select({ id: users.id }).from(users).where(eq(users.username, username)).get();
+  if (existing) return { error: "Ese usuario ya existe, elegí otro", values };
+
+  const [row] = await db
+    .insert(users)
+    .values({ name, username, passwordHash: await bcrypt.hash(password, 12) })
+    .returning({ id: users.id });
+  await createSession(row.id);
   redirect("/");
 }
 

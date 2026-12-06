@@ -29,6 +29,9 @@ DATABASE_URL=file:./data/kei.db
 # Clave para firmar las sesiones. No la compartas.
 AUTH_SECRET=${randomBytes(32).toString("base64url")}
 
+# Código que hay que ingresar para crear una cuenta en /registro. Compartilo solo con el equipo.
+REGISTRATION_CODE=KEI-${randomBytes(6).toString("base64url")}
+
 # Usuarios iniciales: usuario|Nombre visible|contraseña, separados por coma.
 # Solo se usan al correr "npm run db:seed" (crea los que no existan).
 # Cada uno puede cambiar su contraseña después desde "Mi cuenta".
