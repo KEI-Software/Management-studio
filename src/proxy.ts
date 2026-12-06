@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const uid = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
 
-  if (pathname === "/login") {
+  if (pathname === "/login" || pathname === "/registro") {
     return uid ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
   }
   if (!uid) {

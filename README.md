@@ -1,7 +1,7 @@
 # KEI Management Studio
 
 Sistema interno de KEI Software para gestionar **clientes** (con su contacto), **proyectos** y **pagos**.
-Lo usan solo 3 personas, cada una con su usuario y contraseña.
+Cada integrante del equipo crea su propia cuenta en `/registro` con el **código de acceso** del equipo.
 
 ## Stack
 
@@ -19,12 +19,16 @@ npm run db:seed   # crea los 3 usuarios definidos en KEI_USERS
 npm run dev       # http://localhost:3000
 ```
 
-Las credenciales iniciales quedan en `.env.local` (variable `KEI_USERS`, formato `usuario|Nombre|contraseña`).
-Ese archivo **no se sube a git**. Pasale a cada socio la suya por un canal privado; después cada uno
-la cambia desde **Mi cuenta**.
+### Cuentas
 
-Para cambiar los nombres de usuario, editá `KEI_USERS` **antes** de correr `db:seed`
-(el seed solo crea los usuarios que no existen; no modifica los existentes).
+- **Crear cuenta**: desde el login → "Crear cuenta" (`/registro`). Pide nombre, usuario, contraseña
+  y el código de acceso (`REGISTRATION_CODE`). Sin ese código nadie puede registrarse, porque la app es pública
+  y muestra datos de clientes y pagos. Si `REGISTRATION_CODE` no está definido, el registro queda deshabilitado.
+- Para cambiar el código, cambiá `REGISTRATION_CODE` (en `.env.local` o en Vercel) y volvé a desplegar.
+  Las cuentas ya creadas siguen funcionando.
+- `KEI_USERS` + `npm run db:seed` es opcional: crea usuarios iniciales de una vez (formato `usuario|Nombre|contraseña`).
+
+`.env.local` **no se sube a git**.
 
 ## Funcionalidades
 
@@ -64,7 +68,7 @@ scripts/                setup de .env.local y seed de usuarios
 
 Desplegado en Vercel (proyecto `gestion-kei`) con una base Turso creada desde el Vercel Marketplace.
 La integración define `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` (el código también acepta
-`DATABASE_URL` / `DATABASE_AUTH_TOKEN`). Además hay que tener `AUTH_SECRET` y `KEI_USERS` en Vercel.
+`DATABASE_URL` / `DATABASE_AUTH_TOKEN`). Además hay que tener `AUTH_SECRET` y `REGISTRATION_CODE` en Vercel.
 
 Para cambiar el esquema en producción: bajar las variables con
 `vercel env pull .vercel/.env.production.local --environment production` y correr

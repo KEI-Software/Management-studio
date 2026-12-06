@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Ingresar" };
@@ -15,6 +16,12 @@ export default function LoginPage() {
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
           <LoginForm />
         </div>
+        <p className="mt-6 text-center text-sm text-zinc-500">
+          ¿No tenés cuenta?{" "}
+          <Link href="/registro" className="font-medium text-violet-400 hover:text-violet-300">
+            Crear cuenta
+          </Link>
+        </p>
       </div>
     </main>
   );
