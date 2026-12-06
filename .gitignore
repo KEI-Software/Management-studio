@@ -42,3 +42,9 @@ next-env.d.ts
 
 # base de datos local
 /data/*.db*
+
+.vercel
+.env*
+
+# credenciales locales
+*.local.env
