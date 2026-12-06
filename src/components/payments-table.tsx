@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Currency, PaymentMethod, PaymentStatus } from "@/db/schema";
 import { deletePayment, markPaymentCollected } from "@/lib/actions";
 import { formatDate, formatMoney, paymentMethodLabel, paymentStatusLabel, paymentStatusTone, todayISO } from "@/lib/format";
+import type { ShareRow } from "@/lib/queries";
 import { ConfirmAction } from "./confirm-action";
 import { Badge, Table, Td } from "./ui";
 
@@ -20,10 +21,10 @@ export type PaymentRow = {
   createdByName: string | null;
 };
 
-export function PaymentsTable({ rows, showProject = true }: { rows: PaymentRow[]; showProject?: boolean }) {
+export function PaymentsTable({ rows, shares, showProject = true }: { rows: PaymentRow[]; shares: Map<number, ShareRow[]>; showProject?: boolean }) {
   const today = todayISO();
   return (
-    <Table head={["Fecha", ...(showProject ? ["Proyecto"] : []), "Concepto", "Medio", "Estado", "Monto", "Cargó", ""]}>
+    <Table head={["Fecha", ...(showProject ? ["Proyecto"] : []), "Concepto", "Medio", "Estado", "Monto", "Reparto", ""]}>
       {rows.map((p) => (
         <tr key={p.id} className="hover:bg-zinc-900/60">
           <Td className={`whitespace-nowrap tabular-nums ${p.status === "pendiente" && p.date < today ? "text-rose-400" : "text-zinc-400"}`}>
@@ -39,7 +40,9 @@ export function PaymentsTable({ rows, showProject = true }: { rows: PaymentRow[]
           <Td className="whitespace-nowrap text-zinc-400">{paymentMethodLabel[p.method]}</Td>
           <Td><Badge tone={paymentStatusTone[p.status]}>{paymentStatusLabel[p.status]}</Badge></Td>
           <Td className="whitespace-nowrap text-right font-medium tabular-nums text-zinc-100">{formatMoney(p.amountCents, p.currency)}</Td>
-          <Td className="text-xs text-zinc-500">{p.createdByName ?? "—"}</Td>
+          <Td className="text-xs">
+            <SplitCell shares={shares.get(p.id) ?? []} total={p.amountCents} currency={p.currency} createdBy={p.createdByName} />
+          </Td>
           <Td>
             <div className="flex justify-end gap-1">
               {p.status === "pendiente" && (
@@ -55,5 +58,29 @@ export function PaymentsTable({ rows, showProject = true }: { rows: PaymentRow[]
         </tr>
       ))}
     </Table>
+  );
+}
+
+function SplitCell({ shares, total, currency, createdBy }: { shares: ShareRow[]; total: number; currency: Currency; createdBy: string | null }) {
+  const assigned = shares.reduce((s, x) => s + x.amountCents, 0);
+  return (
+    <div className="flex min-w-36 flex-col gap-0.5" title={createdBy ? `Cargado por ${createdBy}` : undefined}>
+      {shares.length === 0 ? (
+        <span className="text-zinc-600">Sin repartir</span>
+      ) : (
+        shares.map((s) => (
+          <span key={s.userId} className="flex justify-between gap-3 whitespace-nowrap">
+            <span className="text-zinc-400">{s.userName}</span>
+            <span className="tabular-nums text-zinc-200">{formatMoney(s.amountCents, currency)}</span>
+          </span>
+        ))
+      )}
+      {shares.length > 0 && assigned < total && (
+        <span className="flex justify-between gap-3 whitespace-nowrap text-amber-300/80">
+          <span>Sin repartir</span>
+          <span className="tabular-nums">{formatMoney(total - assigned, currency)}</span>
+        </span>
+      )}
+    </div>
   );
 }
