@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { logout } from "@/lib/actions";
 import { NavLinks } from "@/components/nav-links";
+import { KeiLogo } from "@/components/logo";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
@@ -9,8 +10,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col gap-6 border-b border-zinc-800/80 bg-zinc-950 p-4 md:sticky md:top-0 md:h-screen md:w-60 md:border-b-0 md:border-r">
         <Link href="/" className="flex items-center gap-2.5 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-sm font-bold text-white">K</span>
-          <span className="text-sm font-semibold leading-tight text-zinc-100">
+          <KeiLogo size={32} className="h-8 w-8" />
+          <span className="font-display text-[15px] leading-tight tracking-tight text-zinc-50">
             KEI Software
             <span className="block text-xs font-normal text-zinc-500">Management Studio</span>
           </span>

@@ -1,8 +1,33 @@
 @import "tailwindcss";
 
+/*
+ * Identidad KEI Software (tomada de la landing keisoftware.dev):
+ * azul eléctrico oklch(0.55 0.25 264), fondos casi negros azulados (hue 240),
+ * Google Sans Flex para títulos y Geist para texto.
+ */
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-google-sans-flex), var(--font-geist-sans), sans-serif;
+
+  /* Azul KEI */
+  --color-brand: oklch(0.55 0.25 264);
+  --color-brand-hover: oklch(0.6 0.24 264);
+  --color-brand-light: oklch(0.74 0.15 264);
+  --color-brand-dim: oklch(0.55 0.25 264 / 0.12);
+
+  /* Neutros azulados de la marca (reemplazan la escala zinc en toda la app) */
+  --color-zinc-50: oklch(0.985 0.002 240);
+  --color-zinc-100: oklch(0.96 0.003 240);
+  --color-zinc-200: oklch(0.92 0.005 240);
+  --color-zinc-300: oklch(0.85 0.008 240);
+  --color-zinc-400: oklch(0.72 0.01 240);
+  --color-zinc-500: oklch(0.58 0.012 240);
+  --color-zinc-600: oklch(0.44 0.012 240);
+  --color-zinc-700: oklch(0.3 0.012 240);
+  --color-zinc-800: oklch(0.19 0.012 240);
+  --color-zinc-900: oklch(0.11 0.007 240);
+  --color-zinc-950: oklch(0.08 0.005 240);
 }
 
 :root {
@@ -10,8 +35,18 @@
 }
 
 body {
-  background: #09090b;
-  color: #e4e4e7;
+  background: var(--color-zinc-950);
+  color: var(--color-zinc-200);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 450;
+}
+
+::selection {
+  background: oklch(0.55 0.25 264 / 0.35);
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {

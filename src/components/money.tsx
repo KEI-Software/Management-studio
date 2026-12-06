@@ -18,7 +18,7 @@ export function ProgressBar({ value, max }: { value: number; max: number }) {
   return (
     <div className="flex items-center gap-2">
       <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
-        <div className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : "bg-violet-500"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full ${pct >= 100 ? "bg-emerald-500" : "bg-brand"}`} style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs tabular-nums text-zinc-500">{pct}%</span>
     </div>

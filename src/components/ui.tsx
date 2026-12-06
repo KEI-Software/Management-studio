@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 export const inputClass =
-  "w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
+  "w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition disabled:opacity-50 disabled:pointer-events-none";
 export const buttonVariants = {
-  primary: `${buttonBase} bg-violet-600 text-white hover:bg-violet-500`,
+  primary: `${buttonBase} bg-brand text-white shadow-[0_0_24px_-6px_var(--color-brand)] hover:bg-brand-hover`,
   secondary: `${buttonBase} border border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800`,
   danger: `${buttonBase} border border-rose-900/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/40`,
   ghost: `${buttonBase} text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100`,
@@ -58,7 +58,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between border-b border-zinc-800/80 px-5 py-3.5">
-      <h2 className="text-sm font-semibold text-zinc-200">{title}</h2>
+      <h2 className="text-[15px] font-medium tracking-tight text-zinc-100">{title}</h2>
       {action}
     </div>
   );
@@ -77,7 +77,7 @@ export function PageHeader({ title, subtitle, actions, back }: { title: string; 
             ← {back.label}
           </Link>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-50">{title}</h1>
+        <h1 className="text-[1.75rem] leading-tight tracking-tight text-zinc-50">{title}</h1>
         {subtitle && <div className="mt-1 text-sm text-zinc-400">{subtitle}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -119,13 +119,13 @@ export function Td({ children, className = "" }: { children?: ReactNode; classNa
 
 export function FilterTabs({ items, active }: { items: { href: string; label: string; key: string }[]; active: string }) {
   return (
-    <div className="mb-4 flex flex-wrap gap-1 rounded-lg border border-zinc-800 bg-zinc-900/50 p-1 w-fit">
+    <div className="mb-4 flex flex-wrap gap-1 rounded-full border border-zinc-800 bg-zinc-900/60 p-1 w-fit">
       {items.map((it) => (
         <Link
           key={it.key}
           href={it.href}
-          className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-            it.key === active ? "bg-zinc-800 text-zinc-50" : "text-zinc-400 hover:text-zinc-200"
+          className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+            it.key === active ? "bg-brand text-white" : "text-zinc-400 hover:text-zinc-200"
           }`}
         >
           {it.label}
